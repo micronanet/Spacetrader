@@ -1,0 +1,104 @@
+# PEGASUS para PC (Windows e Linux)
+
+Esta é a **versão completa** do jogo, e não um cliente à parte. É o mesmo
+`pegasus32.ino` do DMSX, compilado para PC com uma camada (PCFAB) que imita o
+ESP32 e o FabGL por cima do SDL2:
+- janela de 320×200 com as 64 cores;
+- teclado;
+- comandos de jogo no lugar dos joysticks I2C;
+- som a 16 kHz;
+- cartão SD numa pasta;
+- rede UDP verdadeira.
+
+Tudo o que existe no DMSX existe aqui: missões, combates, dança, Maslow, modo
+demo, multijogador local e jogo em rede. Quando o `.ino` mudar, basta voltar a
+compilar.
+
+## Windows
+1. Descompacta a pasta `windows` para onde quiseres.
+2. Abre o `PEGASUS.exe`. O `SDL2.dll` tem de ficar na mesma pasta.
+3. Na primeira vez que entrares no jogo em rede, o Windows pergunta pela
+   firewall: escolhe **Permitir** (redes privadas). O jogo usa o porto UDP 4232.
+
+## Linux
+```
+sudo apt install libsdl2-2.0-0
+./pegasus
+```
+
+## Opções
+| Tecla / opção | O que faz |
+|---|---|
+| F11 ou Alt+Enter | Ecrã inteiro / janela |
+| `PEGASUS.exe --fullscreen` | Arranca em ecrã inteiro |
+| `PEGASUS.exe --scale=4` | Janela maior (de 1 a 8; o normal é 3) |
+
+A imagem é mostrada em 4:3, como num monitor VGA.
+
+## Comandos
+- **Teclado:** as mesmas teclas do DMSX (setas, espaço, ENTER, ESC, SHIFT, W, letras e números).
+- **Comandos de jogo (Xbox, PlayStation, genéricos USB):** o 1.º comando ligado
+  é o **joystick 1** e o 2.º é o **joystick 2**.
+  - **Direção:** cruz ou manípulo esquerdo.
+  - **FIRE:** A, X ou gatilho direito.
+  - **BOMB:** B, Y ou gatilho esquerdo.
+- Podem ligar-se e desligar-se com o jogo a correr.
+- O **PAD TEST** da sala do reator mostra-os a acender, tal como no DMSX.
+- No PC os dois joysticks aparecem sempre como «ON», mesmo sem comando ligado.
+
+## Gravações
+Ficam na pasta `sd` ao lado do programa:
+- `PEGASUS.SAV` — o jogo gravado;
+- `HALL.DAT` — o Hall of Fame;
+- `PEGASUS.NET` — a configuração da rede;
+- `PEGMPn.SAV` — os pilotos do multijogador local.
+
+Podes copiar estes ficheiros entre o cartão SD do DMSX e o PC.
+
+## Jogo em rede
+O PC usa a ligação que já tem (WiFi ou cabo). Quando o jogo pede o **nome da
+rede WiFi e a palavra-passe**, no PC isso não serve para nada: escreve qualquer
+coisa.
+
+| Situação | O que escolher |
+|---|---|
+| PC e DMSX na mesma WiFi de casa | Os dois em **HOME**; um faz HOST e o outro JOIN |
+| Dois PCs na mesma rede | **HOME** nos dois |
+| Dois jogos no mesmo PC (para testar) | **HOME**; o segundo usa sozinho um porto livre |
+| DMSX a criar a rede PEGASUS-NET | Liga o PC à WiFi «PEGASUS-NET» (palavra-passe `pegasus32`) e escolhe **ESP32 → JOIN GAME** |
+| Pela internet | **WEB** com o endereço do servidor (como no DMSX) |
+
+O PC não consegue criar uma rede WiFi própria. Se for o PC a fazer de
+anfitrião, usa **HOME**.
+
+## Compilar de novo (quando o pegasus32.ino mudar)
+
+### Linux
+```
+sudo apt install g++ libsdl2-dev python3
+./build.sh /pasta/com/pegasus32.ino
+```
+O programa fica em `build/pegasus`.
+
+### Windows (MSYS2)
+1. Instala o MSYS2.
+2. Abre o terminal **MSYS2 MINGW64** e instala as ferramentas:
+   ```
+   pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2 python
+   ```
+3. Compila:
+   ```
+   ./build.sh /c/Users/Fernando/Documents/Arduino/pegasus32
+   ```
+   A pasta tem de ter o `pegasus32.ino`, o `sprites.h` e o `sounds.h`. O
+   resultado fica em `build/PEGASUS.exe`, com o `SDL2.dll` ao lado.
+
+### Ficheiros
+- `src/pcfab.h` e `src/pcfab.cpp` — a camada que imita o ESP32/FabGL.
+- Os ficheiros `fabgl.h`, `WiFi.h`, `SD.h`… apenas reencaminham para o `pcfab.h`.
+- `prep.py` — gera os protótipos das funções, como faz o Arduino IDE.
+
+## Android
+A versão em Python (`pegasus_net.py`, para o Pydroid 3) continua a servir para
+testar a rede no telemóvel. O jogo completo em Android precisa de um APK
+compilado com o SDL para Android, que é um passo à parte.
